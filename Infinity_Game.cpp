@@ -22,17 +22,24 @@ bool InfinityBoard::update_board(const bgf::Move<char>& move) {
         return false;
     }
 
-    if (board[row][col] != BLANK) {
-        return false;
-    }
-
-    // On move 7 and every move after it, remove the oldest mark first.
-    // This makes one empty cell available before the new mark is placed.
+    // Once the board has six marks, the oldest mark disappears as part of
+    // the next valid move. The player may therefore choose that same cell.
+    // Validate this before changing the board so an invalid move never
+    // removes a mark.
     if (moveHistory.size() == 6) {
         const auto oldestPosition = moveHistory.front();
-        moveHistory.pop_front();
+        const bool choosingOldestCell =
+            (row == oldestPosition.first && col == oldestPosition.second);
 
+        if (board[row][col] != BLANK && !choosingOldestCell) {
+            return false;
+        }
+
+        moveHistory.pop_front();
         board[oldestPosition.first][oldestPosition.second] = BLANK;
+    }
+    else if (board[row][col] != BLANK) {
+        return false;
     }
 
     // Place the new mark and record its position as the newest move.
@@ -94,12 +101,21 @@ std::unique_ptr<bgf::Board<char>> InfinityBoard::clone() const {
 std::vector<bgf::Move<char>> InfinityBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> validMoves;
 
+    // Empty cells are always valid destinations.
     for (int row = 0; row < 3; ++row) {
         for (int col = 0; col < 3; ++col) {
             if (board[row][col] == BLANK) {
                 validMoves.emplace_back(row, col, symbol);
             }
         }
+    }
+
+    // Once six marks are on the board, the oldest occupied cell is also
+    // a legal destination because that mark is removed by the next move.
+    if (moveHistory.size() == 6) {
+        const auto oldestPosition = moveHistory.front();
+        validMoves.emplace_back(
+            oldestPosition.first, oldestPosition.second, symbol);
     }
 
     return validMoves;
@@ -139,7 +155,7 @@ std::optional<bgf::Move<char>> InfinityConsoleUI::get_human_move(
 
     if (!(std::cin >> row >> col)) {
         std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\\n');
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         return std::nullopt;
     }
 
