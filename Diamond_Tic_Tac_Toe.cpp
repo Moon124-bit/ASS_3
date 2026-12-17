@@ -5,10 +5,10 @@
 #include <cmath>
 //class________Diamond_Tice_Tac_Toe_board______
 
-Diamond_Tice_Tac_Toe_board::Diamond_Tice_Tac_Toe_board(): bgf::Board<char>(7, 7,EMPTY) {
+Diamond_Tic_Tac_Toe_board::Diamond_Tic_Tac_Toe_board(): bgf::Board<char>(7, 7,EMPTY) {
 
 }//constractor
-bool Diamond_Tice_Tac_Toe_board::is_in_diamond(int r, int c) const {
+bool Diamond_Tic_Tac_Toe_board::is_in_diamond(int r, int c) const {
     int center=3;
     int radius_of_diamond=3;
     bool within_diamond = (std::abs(r - center) + std::abs(c - center)) <= radius_of_diamond;
@@ -40,23 +40,20 @@ bool Diamond_Tic_Tac_Toe_board::undo_move(const bgf::Move<char>& move) {
     --n_moves;
     return true;
 }
-    namespace{
-        struct lineUnit{      // new data type to reprresent a line of cells and its direction
-            int dir_of_line;
-            std::vector<std::pair<int,int>> cells;
-        };
-        }
-        int count_shared_cells(const std::vector<std::pair<int,int>>& line1, const std::vector<std::pair<int,int>>& line2) {
-            int intersection = 0;
-            for (const auto& cell1 : line1) {
-                for (const auto& cell2 : line2) {
-                    if (cell1 == cell2) {
-                        ++intersection;
-                    }
-                }
+int Diamond_Tic_Tac_Toe_board::count_shared_cells(
+    const std::vector<std::pair<int, int>>& line1,
+    const std::vector<std::pair<int, int>>& line2) const {
+    int intersection = 0;
+    for (const auto& cell1 : line1) {
+        for (const auto& cell2 : line2) {
+            if (cell1 == cell2) {
+                ++intersection;
             }
-            return intersection;
         }
+    }
+    return intersection;
+}
+
 bool Diamond_Tic_Tac_Toe_board::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
     std::vector<lineUnit> lines;
@@ -217,12 +214,12 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> Diamond_Tic_Tac_Toe_ConsoleUI:
 std::optional<bgf::Move<char>> Diamond_Tic_Tac_Toe_ConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
-        << "), enter x and y (0 to 4): ";
+    << "), enter row and column (0 to 6): ";
 
-    while (!(std::cin >> x >> y) || x < 0 || x > 4 || y < 0 || y > 4) {
+    while (!(std::cin >> x >> y) || x < 0 || x > 6 || y < 0 || y > 6) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter two numbers between 0 and 4: ";
+        std::cout << "Invalid input. Please enter two numbers between 0 and 6: ";
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());

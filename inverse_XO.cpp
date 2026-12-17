@@ -104,7 +104,7 @@ int invers_XoMinimaxAIplayer::minimax(bgf::Board<char>& sim_board, int depth, bo
         }
         return best_score;
     }
-    
+}
  
 std::optional<bgf::Move<char>> invers_XoMinimaxAIplayer::choose_move() {
     const bgf::Board<char>* board = this->get_board_ptr();
@@ -133,7 +133,7 @@ std::optional<bgf::Move<char>> invers_XoMinimaxAIplayer::choose_move() {
     return best_move;
 }
 // class  invers_XoConsleUI______________
- invers_XoConsleUI:: invers_XoConsleUI():bgf::invers_XoConsleUI<char>(3){
+ invers_XoConsleUI:: invers_XoConsleUI():bgf::ConsoleUI<char>(3){
 
  }
  std::array<std::shared_ptr<bgf::Player<char>>, 2> invers_XoConsleUI::setup_players() {

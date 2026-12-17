@@ -10,7 +10,10 @@ class Diamond_Tic_Tac_Toe_board : public bgf::Board<char> {//inhertance
 
     static constexpr char EMPTY =' ';
     bool is_in_diamond(int r, int c) const;
-    struct lineUnit;
+    struct lineUnit {
+        int dir_of_line;
+        std::vector<std::pair<int, int>> cells;
+    };
     int count_shared_cells(const std::vector<std::pair<int,int>>& line1,
          const std::vector<std::pair<int,int>>& line2) const;
     public:
