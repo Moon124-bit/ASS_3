@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <unordered_set>
 
 class WordTicTacToe : public bgf::Board<char> {
 private:
