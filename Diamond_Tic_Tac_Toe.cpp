@@ -3,6 +3,67 @@
 #include <iostream>
 #include <limits>
 #include <cmath>
+
+namespace {
+constexpr int MAX_SEARCH_DEPTH = 4;
+
+int evaluate_diamond_position(const bgf::Board<char>& board, char player, char opponent) {
+    using Position = std::pair<int, int>;
+    using Window = std::vector<Position>;
+
+    static const std::vector<Window> windows = [] {
+        std::vector<Window> result;
+        const int directions[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+
+        for (int row = 0; row < 7; ++row) {
+            for (int col = 0; col < 7; ++col) {
+                for (const auto& direction : directions) {
+                    for (int length : {3, 4}) {
+                        Window window;
+                        for (int offset = 0; offset < length; ++offset) {
+                            const int next_row = row + direction[0] * offset;
+                            const int next_col = col + direction[1] * offset;
+                            if (next_row < 0 || next_row >= 7 ||
+                                next_col < 0 || next_col >= 7 ||
+                                std::abs(next_row - 3) + std::abs(next_col - 3) > 3) {
+                                window.clear();
+                                break;
+                            }
+                            window.emplace_back(next_row, next_col);
+                        }
+                        if (!window.empty()) result.push_back(std::move(window));
+                    }
+                }
+            }
+        }
+        return result;
+    }();
+
+    constexpr int scores3[] = {0, 2, 12, 100};
+    constexpr int scores4[] = {0, 1, 5, 30, 200};
+    int score = 0;
+
+    for (const auto& window : windows) {
+        int player_marks = 0;
+        int opponent_marks = 0;
+        for (const auto& position : window) {
+            const char cell = board.get_cell(position.first, position.second);
+            player_marks += cell == player;
+            opponent_marks += cell == opponent;
+        }
+
+        if (opponent_marks == 0) {
+            score += window.size() == 3 ? scores3[player_marks] : scores4[player_marks];
+        }
+        if (player_marks == 0) {
+            score -= window.size() == 3 ? scores3[opponent_marks] : scores4[opponent_marks];
+        }
+    }
+
+    return score;
+}
+}
+
 //class________Diamond_Tice_Tac_Toe_board______
 
 Diamond_Tic_Tac_Toe_board::Diamond_Tic_Tac_Toe_board(): bgf::Board<char>(7, 7,EMPTY) {
@@ -132,17 +193,25 @@ char Diamond_Tic_Tac_Toe_MinimaxPlayer::opponent_symbol() const {
     return (this->symbol == 'X') ? 'O' : 'X';
 }
 
-int Diamond_Tic_Tac_Toe_MinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
+int Diamond_Tic_Tac_Toe_MinimaxPlayer::minimax(
+    bgf::Board<char>& sim_board,
+    int depth,
+    bool is_maximizing) const {
     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
 
     if (sim_board.is_win(self_probe)) return 26 - depth;
     if (sim_board.is_win(opp_probe)) return depth - 26;
     if (sim_board.is_draw(self_probe)) return 0;
+    if (depth >= MAX_SEARCH_DEPTH) {
+        return evaluate_diamond_position(sim_board, this->symbol, opponent_symbol());
+    }
+
+    auto moves = sim_board.get_valid_moves(is_maximizing ? this->symbol : opponent_symbol());
 
     if (is_maximizing) {
         int best_score = std::numeric_limits<int>::min();
-        for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
+        for (const auto& move : moves) {
             sim_board.update_board(move);
             best_score = std::max(best_score, minimax(sim_board, depth + 1, false));
             sim_board.undo_move(move);
@@ -151,7 +220,7 @@ int Diamond_Tic_Tac_Toe_MinimaxPlayer::minimax(bgf::Board<char>& sim_board, int 
     }
     else {
         int best_score = std::numeric_limits<int>::max();
-        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
+        for (const auto& move : moves) {
             sim_board.update_board(move);
             best_score = std::min(best_score, minimax(sim_board, depth + 1, true));
             sim_board.undo_move(move);
@@ -175,7 +244,7 @@ std::optional<bgf::Move<char>> Diamond_Tic_Tac_Toe_MinimaxPlayer::choose_move() 
 
     for (const auto& move : candidates) {
         sim_board->update_board(move);
-        int score = minimax(*sim_board, 0, false);
+        int score = minimax(*sim_board, 1, false);
         sim_board->undo_move(move);
 
         if (score > best_score) {
@@ -219,7 +288,7 @@ std::optional<bgf::Move<char>> Diamond_Tic_Tac_Toe_ConsoleUI::get_human_move(con
     while (!(std::cin >> x >> y) || x < 0 || x > 6 || y < 0 || y > 6) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter two numbers between 0 and 6: ";
+        std::cout << "Invalid coordinates. Enter row and column numbers from 0 to 6: ";
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
