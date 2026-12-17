@@ -4,7 +4,6 @@
 #include "memory_XO.h"
 #include "inverse_XO.h"
 #include "Diamond_Tic_Tac_Toe.h"
-#include "XO_Game.h"
 #include "FourXFour.h"
 #include "Pyramid.h"
 #include "SUS_Game.h"
@@ -52,13 +51,6 @@ void play_Diamond_Tic_Tac_Toe(){
     game.run();
 }
 
-void play_classic_xo() {
-    auto ui = make_shared<XOConsoleUI>();
-    auto board = make_shared<XOBoard>();
-    auto players = ui->setup_players();
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 
 void play_four_by_four() {
     auto ui = make_shared<FourXFourUI>();
@@ -119,13 +111,12 @@ int main() {
              << "3. Memory Tic-Tac-Toe\n"
              << "4. Inverse Tic-Tac-Toe\n"
              << "5. Diamond Tic-Tac-Toe\n"
-             << "6. Classic XO\n"
-             << "7. Four-by-Four Tic-Tac-Toe\n"
-             << "8. Pyramid Tic-Tac-Toe\n"
-             << "9. SUS\n"
-             << "10. Word Tic-Tac-Toe\n"
-             << "11. Five-by-Five Tic-Tac-Toe\n"
-             << "12. Four in a Row\n"
+             << "6. Four-by-Four Tic-Tac-Toe\n"
+             << "7. Pyramid Tic-Tac-Toe\n"
+             << "8. SUS\n"
+             << "9. Word Tic-Tac-Toe\n"
+             << "10. Five-by-Five Tic-Tac-Toe\n"
+             << "11. Four in a Row\n"
              << "0. Exit\n"
              << "Choose a game: ";
 
@@ -143,13 +134,12 @@ int main() {
             case 3: play_memory_XO(); break;
             case 4: play_inverse_XO(); break;
             case 5: play_Diamond_Tic_Tac_Toe(); break;
-            case 6: play_classic_xo(); break;
-            case 7: play_four_by_four(); break;
-            case 8: play_pyramid(); break;
-            case 9: play_sus(); break;
-            case 10: play_word_tic_tac_toe(); break;
-            case 11: play_five_by_five(); break;
-            case 12: play_four_in_a_row(); break;
+            case 6: play_four_by_four(); break;
+            case 7: play_pyramid(); break;
+            case 8: play_sus(); break;
+            case 9: play_word_tic_tac_toe(); break;
+            case 10: play_five_by_five(); break;
+            case 11: play_four_in_a_row(); break;
             default: cout<< "Invalid choice. Try again.\n"; break;
         }
         
